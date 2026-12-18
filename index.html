@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Credit · Semáforo de crédito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#0b0d12; --panel:#12151d; --panel2:#181c26; --linea:#262b38; --texto:#e9ecf3; --suave:#8a91a3;
+  --verde:#2ee59d; --ambar:#ffbf3c; --rojo:#ff5470; --acento:#7c8cff;
+  --display:"Syne",system-ui,sans-serif; --cuerpo:"Manrope",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--tinta);color:var(--texto);font-family:var(--cuerpo);}
+body{min-height:100vh;background:
+  radial-gradient(900px 500px at 85% -10%, rgba(124,140,255,.18), transparent 60%),
+  radial-gradient(700px 400px at -10% 110%, rgba(46,229,157,.10), transparent 60%), var(--tinta);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.envoltura{max-width:1180px;margin:0 auto;padding:28px 22px 60px;position:relative}
+
+/* ---------- cabecera ---------- */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.marca{display:flex;align-items:center;gap:16px}
+.mini-semaforo{display:flex;flex-direction:column;gap:5px;padding:7px 6px;background:#05070a;border:1px solid var(--linea);border-radius:12px}
+.mini-semaforo i{width:12px;height:12px;border-radius:50%;display:block;animation:parpadeo 3.6s infinite}
+.mini-semaforo i:nth-child(1){background:var(--rojo);animation-delay:2.4s}
+.mini-semaforo i:nth-child(2){background:var(--ambar);animation-delay:1.2s}
+.mini-semaforo i:nth-child(3){background:var(--verde)}
+@keyframes parpadeo{0%,30%{opacity:1;box-shadow:0 0 12px currentColor}34%,100%{opacity:.18;box-shadow:none}}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,5.4vw,64px);line-height:.92;margin:0;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--verde),var(--ambar) 55%,var(--rojo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bajada{color:var(--suave);max-width:430px;margin:8px 0 0;font-size:15px;line-height:1.5}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--linea);padding:5px;border-radius:999px}
+nav button{all:unset;cursor:pointer;padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;color:var(--suave);transition:.25s}
+nav button[aria-selected="true"]{background:var(--texto);color:var(--tinta)}
+nav button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.vista{display:none}.vista.activa{display:block;animation:entrar .45s ease}
+@keyframes entrar{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- semáforo ---------- */
+.rejilla{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:22px}
+@media (max-width:900px){.rejilla{grid-template-columns:1fr}}
+.tarjeta{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--linea);border-radius:22px;padding:22px}
+.tarjeta h2{font-family:var(--display);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:0 0 14px;font-weight:600}
+.ejemplos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.ejemplos button{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--linea);color:var(--texto);display:flex;gap:7px;align-items:center}
+.ejemplos button:hover{border-color:var(--suave)}
+.ejemplos b{width:9px;height:9px;border-radius:50%}
+.grupo{margin-bottom:20px}
+.grupo>p{font-size:12px;color:var(--suave);margin:0 0 9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip span{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;border:1px solid var(--linea);font-size:14px;cursor:pointer;transition:.2s;color:var(--suave)}
+.chip span::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+.chip input:checked+span{color:var(--tinta);background:var(--texto);border-color:var(--texto)}
+.chip input:checked+span::before{background:var(--tinta);border-color:var(--tinta)}
+.chip input:focus-visible+span{outline:2px solid var(--acento)}
+.deslizadores{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+@media (max-width:560px){.deslizadores{grid-template-columns:1fr}}
+.desl label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.desl output{font-family:var(--mono);font-size:13px;color:var(--texto);background:#0a0c11;border:1px solid var(--linea);padding:1px 8px;border-radius:7px}
+input[type=range]{width:100%;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--acento) var(--p,50%),#2a3040 var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--texto);border:3px solid var(--tinta);box-shadow:0 0 0 1px var(--acento);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--texto);border:3px solid var(--tinta);cursor:pointer}
+.selects{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.selects{grid-template-columns:1fr}}
+.selects label{font-size:13px;display:block}
+select{width:100%;margin-top:6px;padding:10px 12px;border-radius:12px;background:#0a0c11;color:var(--texto);border:1px solid var(--linea);font:inherit;font-size:14px}
+.calcular{all:unset;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:16px;border-radius:16px;font-family:var(--display);font-weight:800;font-size:18px;
+  color:var(--tinta);background:linear-gradient(90deg,var(--verde),var(--ambar),var(--rojo));background-size:200% 100%;transition:background-position .6s}
+.calcular:hover{background-position:100% 0}
+.calcular:focus-visible{outline:2px solid var(--texto);outline-offset:3px}
+
+/* resultado */
+.resultado{position:sticky;top:18px;display:flex;flex-direction:column;gap:18px}
+.escenario{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.poste{background:#05070a;border:1px solid #1d2230;border-radius:36px;padding:16px 14px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 0 0 6px #0b0e14,0 20px 40px rgba(0,0,0,.5)}
+.lampara{width:70px;height:70px;border-radius:50%;background:#14171f;position:relative;transition:.5s;box-shadow:inset 0 6px 14px rgba(0,0,0,.7)}
+.lampara::after{content:"";position:absolute;inset:10px 18px 34px 14px;border-radius:50%;background:rgba(255,255,255,.07)}
+.lampara.on.rojo{background:radial-gradient(circle at 40% 35%,#ffd1da,var(--rojo) 45%,#8e1029);box-shadow:0 0 30px var(--rojo),0 0 80px rgba(255,84,112,.45)}
+.lampara.on.ambar{background:radial-gradient(circle at 40% 35%,#fff1cc,var(--ambar) 45%,#9a6100);box-shadow:0 0 30px var(--ambar),0 0 80px rgba(255,191,60,.45)}
+.lampara.on.verde{background:radial-gradient(circle at 40% 35%,#d6fff0,var(--verde) 45%,#00754a);box-shadow:0 0 30px var(--verde),0 0 80px rgba(46,229,157,.45)}
+.veredicto small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--suave)}
+.veredicto strong{display:block;font-family:var(--display);font-weight:800;font-size:clamp(40px,5vw,58px);line-height:1;margin:6px 0 10px}
+.veredicto p{margin:0;color:#c9cedb;line-height:1.5;font-size:15px}
+.fuente{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--suave);border:1px dashed var(--linea);border-radius:8px;padding:3px 8px}
+.regla{position:relative;padding-top:26px}
+.franja{display:flex;height:16px;border-radius:9px;overflow:hidden}
+.franja div{height:100%}
+.aguja{position:absolute;top:0;transform:translateX(-50%);transition:left .9s cubic-bezier(.2,1.4,.4,1);text-align:center}
+.aguja span{font-family:var(--mono);font-size:12px;background:var(--texto);color:var(--tinta);padding:2px 7px;border-radius:6px;display:inline-block}
+.aguja::after{content:"";display:block;width:3px;height:26px;background:var(--texto);margin:2px auto 0;border-radius:3px;box-shadow:0 0 10px rgba(255,255,255,.6)}
+.marcas{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--suave);margin-top:8px}
+.impulsores{display:flex;flex-direction:column;gap:8px}
+.imp{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;font-size:13px}
+.imp .eje{position:relative;height:14px;background:#0a0c11;border-radius:4px}
+.imp .eje::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--linea)}
+.imp .barra{position:absolute;top:2px;bottom:2px;border-radius:3px;transition:.7s}
+.leyenda{display:flex;justify-content:space-between;font-size:11px;color:var(--suave);margin-top:6px}
+.avisos{background:rgba(255,191,60,.09);border:1px solid rgba(255,191,60,.35);color:#ffd98a;border-radius:14px;padding:10px 14px;font-size:13px;display:none}
+.vacio{color:var(--suave);font-size:14px;line-height:1.6}
+.ia{position:relative;overflow:hidden}
+.ia::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;pointer-events:none;
+  background:linear-gradient(120deg,var(--acento),transparent 40%,transparent 60%,var(--verde));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#ia-texto{white-space:pre-wrap;margin:0 0 14px}
+#ia-texto.lleno{color:var(--texto);font-size:15px}
+.ia-boton{all:unset;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:800;font-size:14px;color:var(--texto);
+  background:linear-gradient(90deg,rgba(124,140,255,.25),rgba(46,229,157,.18));border:1px solid rgba(124,140,255,.5)}
+.ia-boton:disabled{opacity:.4;cursor:default}
+.ia-boton:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+
+/* ---------- asistente ---------- */
+.chat-caja{max-width:820px;margin:0 auto;height:min(70vh,680px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.chat-cab{padding:16px 22px;border-bottom:1px solid var(--linea);display:flex;align-items:center;gap:12px}
+.avatar{width:38px;height:38px;border-radius:12px;background:conic-gradient(var(--verde),var(--ambar),var(--rojo),var(--verde));display:grid;place-items:center}
+.avatar::after{content:"";width:28px;height:28px;border-radius:9px;background:var(--panel2)}
+.chat-cab b{font-family:var(--display);font-size:17px}
+.chat-cab small{display:block;color:var(--suave);font-size:12px}
+#chat{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:82%;padding:12px 16px;border-radius:18px;line-height:1.5;white-space:pre-wrap;font-size:15px;animation:entrar .3s ease}
+.msg.usuario{align-self:flex-end;background:var(--texto);color:var(--tinta);border-bottom-right-radius:6px}
+.msg.agente{align-self:flex-start;background:#0a0c11;border:1px solid var(--linea);border-bottom-left-radius:6px}
+.msg.error{align-self:center;background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.4);color:#ffb3c0;font-size:13px}
+.puntos span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--suave);animation:salto 1s infinite}
+.puntos span:nth-child(2){animation-delay:.15s}.puntos span:nth-child(3){animation-delay:.3s}
+@keyframes salto{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
+.sugerencias{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 12px}
+.sugerencias button{all:unset;cursor:pointer;font-size:13px;padding:7px 12px;border:1px solid var(--linea);border-radius:999px;color:var(--suave)}
+.sugerencias button:hover{color:var(--texto);border-color:var(--suave)}
+.chat-pie{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--linea)}
+.chat-pie textarea{flex:1;resize:none;height:52px;padding:13px 14px;border-radius:14px;border:1px solid var(--linea);background:#0a0c11;color:var(--texto);font:inherit}
+.chat-pie button{all:unset;cursor:pointer;padding:0 22px;border-radius:14px;background:var(--texto);color:var(--tinta);font-weight:800}
+.chat-pie button:disabled{opacity:.4;cursor:default}
+
+/* ---------- cómo funciona ---------- */
+.pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+@media (max-width:900px){.pasos{grid-template-columns:1fr 1fr}}
+.paso b{font-family:var(--display);font-size:42px;color:transparent;-webkit-text-stroke:1px var(--suave);display:block;line-height:1}
+.paso h3{font-family:var(--display);margin:10px 0 6px;font-size:18px}
+.paso p{margin:0;color:var(--suave);font-size:14px;line-height:1.5}
+.zonas{padding:30px 10px 0}
+.zonas .area{display:flex;align-items:flex-end;gap:26px;height:190px;position:relative;border-bottom:1px solid var(--linea)}
+.zonas .etiquetas{display:flex;gap:26px}
+.zonas .etiquetas small{flex:1;text-align:center;margin:10px 0 0;color:var(--suave);font-size:13px}
+.zona{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.zona .col{width:100%;max-width:120px;border-radius:14px 14px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-family:var(--display);font-weight:800;font-size:22px;color:var(--tinta);transition:height 1s cubic-bezier(.2,1,.3,1)}
+.zona small{margin:10px 0;color:var(--suave);font-size:13px}
+.promedio{position:absolute;left:0;right:0;border-top:2px dashed var(--suave);font-size:12px;color:var(--suave)}
+.promedio span{position:absolute;left:0;top:-20px}
+.nota-pie{color:var(--suave);font-size:12px;text-align:center;margin-top:30px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header>
+    <div>
+      <div class="marca">
+        <div class="mini-semaforo" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1>Clean<br><span>Credit</span></h1>
+      </div>
+      <p class="bajada">Semáforo de riesgo de crédito con aprendizaje automático. Orienta al analista; no reemplaza su decisión.</p>
+    </div>
+    <nav role="tablist" aria-label="Secciones">
+      <button role="tab" aria-selected="true" data-vista="semaforo">Semáforo</button>
+      <button role="tab" aria-selected="false" data-vista="asistente">Asistente</button>
+      <button role="tab" aria-selected="false" data-vista="como">Cómo funciona</button>
+    </nav>
+  </header>
+
+  <!-- ======================= SEMÁFORO ======================= -->
+  <section class="vista activa" id="semaforo">
+    <div class="rejilla">
+      <form class="tarjeta" id="formulario">
+        <h2>Perfil del cliente</h2>
+        <div class="ejemplos" id="ejemplos"></div>
+        <div class="grupo"><p>Bienes y contacto</p><div class="chips" id="binarias"></div></div>
+        <div class="grupo"><p>Números</p><div class="deslizadores" id="numericas"></div></div>
+        <div class="grupo"><p>Perfil</p><div class="selects" id="categoricas"></div></div>
+        <button class="calcular" type="submit">Encender el semáforo →</button>
+      </form>
+
+      <div class="resultado">
+        <div class="tarjeta">
+          <div class="escenario">
+            <div class="poste" aria-hidden="true">
+              <div class="lampara rojo" id="l-rojo"></div>
+              <div class="lampara ambar" id="l-ambar"></div>
+              <div class="lampara verde" id="l-verde"></div>
+            </div>
+            <div class="veredicto" aria-live="polite">
+              <small>Resultado</small>
+              <strong id="zona-txt">—</strong>
+              <p id="zona-msg">Complete el perfil o elija un cliente de ejemplo y encienda el semáforo.</p>
+              <span class="fuente" id="fuente" hidden></span>
+            </div>
+          </div>
+        </div>
+        <div class="tarjeta">
+          <h2>Puntaje en la regla de riesgo</h2>
+          <div class="regla">
+            <div class="aguja" id="aguja" style="left:50%"><span id="aguja-v">—</span></div>
+            <div class="franja" id="franja"></div>
+            <div class="marcas" id="marcas"></div>
+          </div>
+        </div>
+        <div class="tarjeta">
+          <h2>Qué empuja este resultado</h2>
+          <div class="impulsores" id="impulsores"><p class="vacio">Aquí aparecerán las cinco variables que más mueven el puntaje de este cliente.</p></div>
+          <div class="leyenda"><span>← baja el riesgo</span><span>sube el riesgo →</span></div>
+        </div>
+        <div class="avisos" id="avisos"></div>
+        <div class="tarjeta ia">
+          <h2>Recomendaciones con IA</h2>
+          <p class="vacio" id="ia-texto">El modelo entrenado da la zona; un modelo de IA de frontera (Groq) la convierte en pasos concretos para el analista.</p>
+          <button type="button" class="ia-boton" id="ia-boton" disabled>✦ Generar recomendaciones</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= ASISTENTE ======================= -->
+  <section class="vista" id="asistente">
+    <div class="tarjeta chat-caja">
+      <div class="chat-cab"><div class="avatar"></div><div><b>Asistente Clean Credit</b><small>Agente con Groq · responde en texto plano</small></div></div>
+      <div id="chat"></div>
+      <div class="sugerencias" id="sugerencias">
+        <button type="button">¿Cómo funciona el semáforo?</button>
+        <button type="button">Quiero evaluar un cliente</button>
+        <button type="button">¿Qué tan confiable es el modelo?</button>
+      </div>
+      <form class="chat-pie" id="chat-form">
+        <textarea id="entrada" maxlength="500" placeholder="Escriba su pregunta o los datos del cliente…" aria-label="Mensaje"></textarea>
+        <button id="enviar" type="submit">Enviar</button>
+      </form>
+    </div>
+    <p class="nota-pie">No escriba nombres, cédulas ni datos que identifiquen a una persona. Los mensajes se procesan con Groq y el servidor no guarda conversaciones.</p>
+  </section>
+
+  <!-- ======================= CÓMO FUNCIONA ======================= -->
+  <section class="vista" id="como">
+    <div class="pasos">
+      <div class="tarjeta paso"><b>01</b><h3>Datos</h3><p>9.709 clientes con 18 variables. Se quitan las que distorsionaban: género, desempleo (repetía a los pensionados) y número de hijos (repetía la familia).</p></div>
+      <div class="tarjeta paso"><b>02</b><h3>Modelo</h3><p>Regresión logística con pesos por clase (la clase 1 es solo el 13 %), ingreso en logaritmo y categorías raras agrupadas.</p></div>
+      <div class="tarjeta paso"><b>03</b><h3>Zonas</h3><p>El 25 % de menor puntaje es verde, el 25 % de mayor puntaje es rojo y el resto amarillo.</p></div>
+      <div class="tarjeta paso"><b>04</b><h3>IA + agente</h3><p>Un modelo de frontera (Groq) redacta recomendaciones y un agente responde preguntas. La señal es débil (ROC-AUC ≈ 0,55): orienta, no decide.</p></div>
+    </div>
+    <div class="tarjeta">
+      <h2>¿Cuántos clientes de cada zona fueron realmente clase 1? (conjunto de prueba)</h2>
+      <div class="zonas" id="zonas"></div>
+    </div>
+    <p class="nota-pie">ROC-AUC: Área bajo la curva ROC (0,5 = azar, 1 = perfecto). Proyecto académico del curso de IA, EAFIT.</p>
+  </section>
+</div>
+
+<script>
+// ===================== CONFIGURACIÓN =====================
+// Si la página la publica la propia API (Render), se usa la misma dirección; si se abre como archivo, la de Render
+const API = location.protocol.startsWith("http") ? "" : "https://clean-credit-api.onrender.com";
+
+// Pesos del modelo exportados en la sección 16 del cuaderno (modelo_web.json). Se usan para dibujar
+// "qué empuja el resultado" y como respaldo si la API no responde.
+const M = {"num": ["Own_car", "Own_property", "Work_phone", "Phone", "Email", "Num_family", "Account_length", "Age", "Years_employed", "Total_income"], "log": ["Total_income"], "media": [0.36964078794901506, 0.6713016608729239, 0.21642847946440066, 0.2845371443285696, 0.087034891206386, 2.17445603192996, 27.097077378653278, 43.857688095266695, 5.665450470361153, 11.98442451777732], "escala": [0.4827074433168048, 0.4697400781093494, 0.41180965595907065, 0.4511937032205928, 0.2818861807877047, 0.9166789266173303, 16.593942547571757, 11.641937161512022, 6.362127059887058, 0.4856492541417762], "coef_num": [-0.0603601956727579, -0.07572360864020206, -0.03664404750150975, 0.017144832884177133, -0.022808596382366562, 0.04782852412969934, 0.2623844287362135, -0.1570566748491046, -0.019971650132815842, 0.026049538351830766], "cat": ["Income_type", "Education_type", "Family_status", "Housing_type", "Occupation_type"], "categorias": [["Commercial associate", "Pensioner", "State servant", "Student", "Working"], ["Academic degree", "Higher education", "Incomplete higher", "Lower secondary", "Secondary / secondary special"], ["Civil marriage", "Married", "Separated", "Single / not married", "Widow"], ["Co-op apartment", "House / apartment", "Municipal apartment", "Office apartment", "Rented apartment", "With parents"], ["Accountants", "Cleaning staff", "Cooking staff", "Core staff", "Drivers", "HR staff", "High skill tech staff", "IT staff", "Laborers", "Low-skill Laborers", "Managers", "Medicine staff", "Other", "Private service staff", "Realty agents", "Sales staff", "Secretaries", "Security staff", "Waiters/barmen staff"]], "coef_cat": [[-0.01313209308604395, 0.08682026847165832, -0.07999502161390763, 0.011702017698558937, -0.004634174650395778], [0.025176930313607626, -0.024394813106729696, 0.09322894445500762, -0.059474777967487506, -0.033775286874528236], [0.02472194308118032, -0.036539186130492826, -0.03948729863865888, 0.11157409095507655, -0.059508552447235345], [-0.03551643988330728, 0.017497258827572717, 0.04776368883315049, -0.0012412687428513677, 0.03381354437493975, -0.06155578658963447], [-3.4647111306369756e-05, -0.006172469251108122, 0.029573881678587346, 0.05677781232244287, 0.03445269131017735, -0.021718727727757632, -0.003785613651921706, -0.021718727727757632, -0.051834201300401866, 0.04156722265879426, 0.07303484419866631, 0.02758129365138524, -0.04463354834645446, -0.040735160962902646, -0.021718727727757632, -0.1551879950940937, -0.026501972071837743, 0.08837758651760087, -0.021718727727757632]], "intercepto": 0.0015683786246991705, "corte_verde": 0.43087836751675956, "corte_rojo": 0.5461904330922025, "tasas_zona": {"Verde": 8.7, "Amarillo": 13.8, "Rojo": 16.0}, "tasa_general": 13.23, "ejemplos": {"Verde": {"Own_car": 0, "Own_property": 1, "Work_phone": 1, "Phone": 0, "Email": 0, "Num_family": 2, "Account_length": 29, "Age": 53.25776709994045, "Years_employed": 3.334770734512002, "Total_income": 90000.0, "Income_type": "Working", "Education_type": "Secondary / secondary special", "Family_status": "Married", "Housing_type": "House / apartment", "Occupation_type": "Sales staff"}, "Amarillo": {"Own_car": 0, "Own_property": 1, "Work_phone": 0, "Phone": 0, "Email": 0, "Num_family": 3, "Account_length": 10, "Age": 30.50028405785197, "Years_employed": 2.713265843925611, "Total_income": 67500.0, "Income_type": "Working", "Education_type": "Higher education", "Family_status": "Married", "Housing_type": "House / apartment", "Occupation_type": "Managers"}, "Rojo": {"Own_car": 1, "Own_property": 1, "Work_phone": 1, "Phone": 0, "Email": 0, "Num_family": 2, "Account_length": 55, "Age": 32.74810571058954, "Years_employed": 6.089105183542441, "Total_income": 247500.0, "Income_type": "Working", "Education_type": "Higher education", "Family_status": "Married", "Housing_type": "House / apartment", "Occupation_type": "Accountants"}}};
+
+const ETIQ = {
+  Own_car:"Carro", Own_property:"Vivienda propia", Work_phone:"Teléfono del trabajo", Phone:"Teléfono fijo", Email:"Correo electrónico",
+  Num_children:"Hijos", Num_family:"Tamaño de la familia", Account_length:"Antigüedad de la cuenta", Total_income:"Ingreso total", Age:"Edad", Years_employed:"Años empleado",
+  Income_type:"Tipo de ingreso", Education_type:"Nivel educativo", Family_status:"Estado civil", Housing_type:"Vivienda", Occupation_type:"Ocupación"
+};
+const ES = {
+  "Commercial associate":"Socio comercial","Pensioner":"Pensionado","State servant":"Servidor público","Student":"Estudiante","Working":"Empleado",
+  "Academic degree":"Grado académico","Higher education":"Universitaria","Incomplete higher":"Universitaria incompleta","Lower secondary":"Secundaria básica","Secondary / secondary special":"Secundaria",
+  "Civil marriage":"Unión civil","Married":"Casado(a)","Separated":"Separado(a)","Single / not married":"Soltero(a)","Widow":"Viudo(a)",
+  "Co-op apartment":"Apartamento cooperativo","House / apartment":"Casa o apartamento","Municipal apartment":"Vivienda municipal","Office apartment":"Apartamento de oficina","Rented apartment":"Arriendo","With parents":"Con los padres",
+  "Accountants":"Contadores","Cleaning staff":"Aseo","Cooking staff":"Cocina","Core staff":"Personal base","Drivers":"Conductores","HR staff":"Recursos humanos","High skill tech staff":"Técnico especializado","IT staff":"Tecnología (TI)","Laborers":"Obreros","Low-skill Laborers":"Obreros no calificados","Managers":"Gerentes","Medicine staff":"Salud","Other":"Otra","Private service staff":"Servicio privado","Realty agents":"Finca raíz","Sales staff":"Ventas","Secretaries":"Secretariado","Security staff":"Seguridad","Waiters/barmen staff":"Meseros y bar"
+};
+const BINARIAS = ["Own_car","Own_property","Work_phone","Phone","Email"].filter(c=>M.num.includes(c));
+const NUMERICAS = [
+  // Solo visual: se muestra con un 0 más; al modelo se le envía el valor original del dataset
+  {c:"Total_income",min:27000,max:1575000,paso:1000,fmt:v=>"$"+(Number(v)*10).toLocaleString("es-CO")},
+  {c:"Age",min:20,max:69,paso:1,fmt:v=>v+" años"},
+  {c:"Years_employed",min:0,max:44,paso:0.5,fmt:v=>v+" años"},
+  {c:"Account_length",min:0,max:60,paso:1,fmt:v=>v},
+  {c:"Num_children",min:0,max:19,paso:1,fmt:v=>v},
+  {c:"Num_family",min:1,max:20,paso:1,fmt:v=>v},
+].filter(n=>M.num.includes(n.c));   // solo las variables que usa el modelo publicado
+const EJEMPLOS = M.ejemplos || {
+  Verde:{Own_car:0,Own_property:1,Work_phone:1,Phone:0,Email:0,Num_children:0,Num_family:2,Account_length:34,Total_income:112500,Age:55,Years_employed:4.5,Income_type:"Commercial associate",Education_type:"Secondary / secondary special",Family_status:"Married",Housing_type:"House / apartment",Occupation_type:"Sales staff"},
+  Amarillo:{Own_car:0,Own_property:0,Work_phone:0,Phone:0,Email:0,Num_children:0,Num_family:2,Account_length:26,Total_income:112500,Age:64,Years_employed:0,Income_type:"Pensioner",Education_type:"Secondary / secondary special",Family_status:"Civil marriage",Housing_type:"House / apartment",Occupation_type:"Other"},
+  Rojo:{Own_car:0,Own_property:1,Work_phone:0,Phone:0,Email:0,Num_children:0,Num_family:1,Account_length:58,Total_income:247500,Age:64,Years_employed:0,Income_type:"Pensioner",Education_type:"Secondary / secondary special",Family_status:"Single / not married",Housing_type:"House / apartment",Occupation_type:"Other"},
+};
+const COLOR = {Verde:"var(--verde)",Amarillo:"var(--ambar)",Rojo:"var(--rojo)"};
+const MENSAJE = {
+  Verde:"El perfil se parece al de los clientes de menor riesgo. Se puede seguir con el proceso normal.",
+  Amarillo:"Caso intermedio: el modelo no tiene una señal clara. Pase el caso a revisión de un experto.",
+  Rojo:"El perfil se parece al de los clientes de mayor riesgo. Revise con detalle antes de decidir; no es un rechazo automático."
+};
+
+// ===================== PESTAÑAS =====================
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll(".vista").forEach(v=>v.classList.toggle("activa",v.id===b.dataset.vista));
+  if(b.dataset.vista==="como") dibujarZonas();
+}));
+
+// ===================== FORMULARIO =====================
+const $ = id => document.getElementById(id);
+$("binarias").innerHTML = BINARIAS.map(c=>`<label class="chip"><input type="checkbox" name="${c}"><span>${ETIQ[c]}</span></label>`).join("");
+$("numericas").innerHTML = NUMERICAS.map(n=>`<div class="desl"><label for="${n.c}">${ETIQ[n.c]} <output id="o-${n.c}"></output></label><input type="range" id="${n.c}" name="${n.c}" min="${n.min}" max="${n.max}" step="${n.paso}"></div>`).join("");
+$("categoricas").innerHTML = M.cat.map((c,j)=>`<label>${ETIQ[c]}<select name="${c}">${M.categorias[j].map(v=>`<option value="${v}">${ES[v]||v}</option>`).join("")}</select></label>`).join("");
+$("ejemplos").innerHTML = Object.keys(EJEMPLOS).map(z=>`<button type="button" data-z="${z}"><b style="background:${COLOR[z]}"></b>Cliente ${z.toLowerCase()}</button>`).join("");
+
+function pintarRango(el){
+  const n = NUMERICAS.find(x=>x.c===el.id);
+  el.style.setProperty("--p", ((el.value-el.min)/(el.max-el.min)*100)+"%");
+  $("o-"+el.id).textContent = n.fmt(el.value);
+}
+document.querySelectorAll("input[type=range]").forEach(el=>el.addEventListener("input",()=>pintarRango(el)));
+
+function cargar(d){
+  const f=$("formulario");
+  BINARIAS.forEach(c=>f[c].checked=!!d[c]);
+  NUMERICAS.forEach(n=>{f[n.c].value=d[n.c]; pintarRango(f[n.c]);});
+  M.cat.forEach(c=>f[c].value=d[c]);
+}
+function leer(){
+  const f=$("formulario"), d={};
+  BINARIAS.forEach(c=>d[c]=f[c].checked?1:0);
+  NUMERICAS.forEach(n=>d[n.c]=Number(f[n.c].value));
+  M.cat.forEach(c=>d[c]=f[c].value);
+  return d;
+}
+document.querySelectorAll("#ejemplos button").forEach(b=>b.addEventListener("click",()=>{cargar(EJEMPLOS[b.dataset.z]); evaluar();}));
+cargar({...EJEMPLOS.Amarillo, Age:40, Years_employed:8, Income_type:"Working", Occupation_type:"Laborers", Family_status:"Married", Own_property:1, Total_income:150000, Account_length:20});
+
+// ===================== MODELO =====================
+function local(d){
+  let z=M.intercepto; const aportes=[];
+  M.num.forEach((c,i)=>{
+    const x=(M.log||[]).includes(c)?Math.log1p(d[c]):d[c];
+    const v=M.coef_num[i]*(x-M.media[i])/M.escala[i]; z+=v; aportes.push({c,v,txt:ETIQ[c]});
+  });
+  M.cat.forEach((c,j)=>{const k=M.categorias[j].indexOf(d[c]); if(k>=0){
+    const w=M.coef_cat[j], prom=w.reduce((a,b)=>a+b,0)/w.length;
+    z+=w[k];
+    // Para el gráfico se compara con el promedio de las categorías, igual que las numéricas con su media
+    aportes.push({c,v:w[k]-prom,txt:ES[d[c]]||d[c]});
+  }});
+  return {puntaje:1/(1+Math.exp(-z)), aportes};
+}
+function incoherencias(d){
+  const e=[];
+  if("Num_children" in d && d.Num_family < d.Num_children+1) e.push("El tamaño de la familia debe ser al menos el número de hijos + 1.");
+  if(d.Years_employed > Math.max(d.Age-14,0)) e.push("Los años empleado no pueden superar la edad menos 14.");
+  return e;
+}
+const zonaDe = p => p<M.corte_verde?"Verde":(p>=M.corte_rojo?"Rojo":"Amarillo");
+
+async function evaluar(){
+  const d=leer(), malos=incoherencias(d);
+  if(malos.length){
+    ["rojo","ambar","verde"].forEach(l=>$("l-"+l).classList.remove("on"));
+    $("zona-txt").textContent="Revise"; $("zona-txt").style.color="var(--suave)";
+    $("zona-msg").textContent="Los datos no son coherentes, así que el semáforo no se enciende.";
+    $("fuente").hidden=true;
+    $("avisos").style.display="block"; $("avisos").textContent=malos.map(a=>"⚠ "+a).join("  ");
+    return;
+  }
+  const loc=local(d);
+  let r=null, fuente="Calculado en el navegador con los pesos del modelo";
+  try{
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),12000);
+    const resp=await fetch(API+"/evaluar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:ctrl.signal});
+    clearTimeout(t);
+    if(resp.ok){ r=await resp.json(); fuente="Calculado por la API en Render"; }
+  }catch(e){}
+  const puntaje = r ? r.puntaje : loc.puntaje;
+  const zona = r ? r.zona : zonaDe(loc.puntaje);
+  const avisos = r ? r.avisos.slice() : [];
+  if(!r){
+    if(d.Income_type==="Student"||d.Education_type==="Academic degree") avisos.push("Hay muy pocos clientes con este perfil en los datos: resultado poco confiable.");
+  }
+  mostrar(zona,puntaje,loc.aportes,avisos,fuente);
+}
+$("formulario").addEventListener("submit",e=>{e.preventDefault(); evaluar();});
+
+// ===================== RESULTADO =====================
+const MIN=0.30, MAX=0.70, pos = p => Math.max(0,Math.min(100,(p-MIN)/(MAX-MIN)*100));
+(function regla(){
+  const v=pos(M.corte_verde), r=pos(M.corte_rojo);
+  $("franja").innerHTML=`<div style="width:${v}%;background:var(--verde)"></div><div style="width:${r-v}%;background:var(--ambar)"></div><div style="width:${100-r}%;background:var(--rojo)"></div>`;
+  $("marcas").innerHTML=`<span>${MIN.toFixed(2)}</span><span>verde &lt; ${M.corte_verde.toFixed(3)}</span><span>rojo ≥ ${M.corte_rojo.toFixed(3)}</span><span>${MAX.toFixed(2)}</span>`;
+})();
+
+function mostrar(zona,puntaje,aportes,avisos,fuente){
+  ["rojo","ambar","verde"].forEach(l=>$("l-"+l).classList.remove("on"));
+  setTimeout(()=>$( "l-"+({Verde:"verde",Amarillo:"ambar",Rojo:"rojo"})[zona]).classList.add("on"),120);
+  $("zona-txt").textContent=zona; $("zona-txt").style.color=COLOR[zona];
+  $("zona-msg").textContent=`${MENSAJE[zona]} En el conjunto de prueba, el ${M.tasas_zona[zona].toString().replace(".",",")} % de los clientes de esta zona fueron clase 1 (promedio general: ${M.tasa_general.toFixed(1).replace(".",",")} %).`;
+  $("fuente").hidden=false; $("fuente").textContent=fuente;
+  $("aguja").style.left=pos(puntaje)+"%"; $("aguja-v").textContent=puntaje.toFixed(3);
+
+  const top=aportes.slice().sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,5);
+  const maxAbs=Math.max(...top.map(a=>Math.abs(a.v)),0.01);
+  $("impulsores").innerHTML=top.map(a=>{
+    const w=Math.abs(a.v)/maxAbs*50, sube=a.v>0;
+    return `<div class="imp"><span title="${ETIQ[a.c]}">${a.txt}</span><div class="eje"><div class="barra" style="${sube?"left:50%":"right:50%"};width:0;background:${sube?"var(--rojo)":"var(--verde)"}" data-w="${w}"></div></div></div>`;
+  }).join("");
+  requestAnimationFrame(()=>document.querySelectorAll(".imp .barra").forEach(b=>b.style.width=b.dataset.w+"%"));
+
+  $("avisos").style.display=avisos.length?"block":"none";
+  $("avisos").textContent=avisos.map(a=>"⚠ "+a).join("  ");
+  $("ia-boton").disabled=false;
+  $("ia-texto").classList.remove("lleno");
+  $("ia-texto").textContent=`Zona ${zona.toLowerCase()} lista. Pida a la IA los pasos concretos para revisar este caso.`;
+}
+
+// ===================== RECOMENDACIONES CON IA =====================
+$("ia-boton").addEventListener("click", async ()=>{
+  const d=leer(); if(incoherencias(d).length) return;
+  const b=$("ia-boton"), t=$("ia-texto");
+  b.disabled=true; t.classList.remove("lleno");
+  t.innerHTML='<span class="puntos"><span></span><span></span><span></span></span> La IA está analizando el resultado… (la primera vez puede tardar cerca de un minuto)';
+  try{
+    const ctrl=new AbortController(); const reloj=setTimeout(()=>ctrl.abort(),90000);
+    const r=await fetch(API+"/recomendar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:ctrl.signal});
+    clearTimeout(reloj);
+    const datos=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(typeof datos.detail==="string"?datos.detail:"No fue posible generar las recomendaciones.");
+    t.textContent=""; t.classList.add("lleno");
+    const texto=datos.recomendaciones; let i=0;
+    (function escribir(){ t.textContent=texto.slice(0,i+=3); if(i<texto.length) setTimeout(escribir,12); })();
+  }catch(err){
+    t.textContent = (err.name==="AbortError"||err.message==="Failed to fetch")
+      ? "No pude conectar con la API. Las recomendaciones con IA funcionan cuando la API está publicada en Render."
+      : err.message;
+  }finally{ b.disabled=false; }
+});
+
+// ===================== CÓMO FUNCIONA =====================
+function dibujarZonas(){
+  const tope=18, H=190, el=$("zonas");
+  el.innerHTML=`<div class="area">`
+    + Object.entries(M.tasas_zona).map(([z,v])=>`<div class="zona"><div class="col" style="height:0;background:${COLOR[z]}" data-h="${v/tope*H}">${String(v).replace(".",",")} %</div></div>`).join("")
+    + `<div class="promedio" style="bottom:${M.tasa_general/tope*H}px"><span>Promedio general ${M.tasa_general.toFixed(1).replace(".",",")} %</span></div></div>`
+    + `<div class="etiquetas">${Object.keys(M.tasas_zona).map(z=>`<small>${z}</small>`).join("")}</div>`;
+  requestAnimationFrame(()=>el.querySelectorAll(".col").forEach(c=>c.style.height=c.dataset.h+"px"));
+}
+
+// ===================== ASISTENTE =====================
+const chat=$("chat"), entrada=$("entrada"), boton=$("enviar"), historial=[];
+function burbuja(texto,clase){const d=document.createElement("div"); d.className="msg "+clase; d.textContent=texto; chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d;}
+burbuja("Hola. Puedo explicar el semáforo de Clean Credit o evaluar el perfil de un cliente. ¿Qué necesita?","agente");
+
+async function enviar(texto){
+  texto=texto.trim(); if(!texto) return;
+  $("sugerencias").style.display="none";
+  burbuja(texto,"usuario"); historial.push({rol:"usuario",contenido:texto});
+  boton.disabled=true;
+  const espera=burbuja("","agente"); espera.innerHTML='<span class="puntos"><span></span><span></span><span></span></span>';
+  try{
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),90000);
+    const r=await fetch(API+"/agente",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mensajes:historial.slice(-10)}),signal:ctrl.signal});
+    clearTimeout(t);
+    const datos=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(typeof datos.detail==="string"?datos.detail:"No fue posible consultar al agente.");
+    espera.textContent=datos.respuesta;
+    historial.push({rol:"agente",contenido:datos.respuesta.slice(0,500)});
+  }catch(err){
+    espera.remove(); historial.pop();
+    burbuja(err.name==="AbortError"||err.message==="Failed to fetch"
+      ? "No pude conectar con el agente. Si la API acaba de despertar, espere un minuto e intente de nuevo."
+      : err.message,"error");
+  }finally{ boton.disabled=false; entrada.focus(); }
+}
+$("chat-form").addEventListener("submit",e=>{e.preventDefault(); const t=entrada.value; entrada.value=""; enviar(t);});
+entrada.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault(); $("chat-form").requestSubmit();}});
+document.querySelectorAll("#sugerencias button").forEach(b=>b.addEventListener("click",()=>enviar(b.textContent)));
+</script>
+</body>
+</html>
