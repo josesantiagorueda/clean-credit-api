@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clean Credit · Semáforo de crédito</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='8.5' y='0.5' width='15' height='31' rx='7.5' fill='%2305070a' stroke='%23394052'/%3E%3Ccircle cx='16' cy='8' r='4.3' fill='%23ff5470'/%3E%3Ccircle cx='16' cy='16' r='4.3' fill='%23ffbf3c'/%3E%3Ccircle cx='16' cy='24' r='4.3' fill='%232ee59d'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0d12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -64,6 +66,12 @@ nav button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
 @media (max-width:560px){.deslizadores{grid-template-columns:1fr}}
 .desl label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
 .desl output{font-family:var(--mono);font-size:13px;color:var(--texto);background:#0a0c11;border:1px solid var(--linea);padding:1px 8px;border-radius:7px}
+.desl label{align-items:center}
+.num{display:inline-flex;align-items:center;gap:2px;font-family:var(--mono);font-size:13px;color:var(--suave);background:#0a0c11;border:1px solid var(--linea);padding:2px 8px;border-radius:8px;transition:border-color .2s}
+.num:focus-within{border-color:var(--acento)}
+.num.fuera{border-color:var(--ambar);color:var(--ambar)}
+.num input{all:unset;width:86px;text-align:right;color:var(--texto);font-family:var(--mono);font-size:13px}
+.num input::-webkit-inner-spin-button{opacity:.4}
 input[type=range]{width:100%;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--acento) var(--p,50%),#2a3040 var(--p,50%));outline:none}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--texto);border:3px solid var(--tinta);box-shadow:0 0 0 1px var(--acento);cursor:pointer}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--texto);border:3px solid var(--tinta);cursor:pointer}
@@ -154,9 +162,66 @@ select{width:100%;margin-top:6px;padding:10px 12px;border-radius:12px;background
 .promedio{position:absolute;left:0;right:0;border-top:2px dashed var(--suave);font-size:12px;color:var(--suave)}
 .promedio span{position:absolute;left:0;top:-20px}
 .nota-pie{color:var(--suave);font-size:12px;text-align:center;margin-top:30px;line-height:1.6}
+
+/* ---------- pantalla de entrada ---------- */
+body.cargando{overflow:hidden}
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(1100px 700px at 50% 42%,#161b2b 0%,#07080c 72%);
+  transition:opacity .9s ease,transform 1s cubic-bezier(.7,0,.2,1),filter 1s ease}
+#intro.fuera{opacity:0;transform:scale(1.12);filter:blur(6px);pointer-events:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+.intro-centro{position:relative;display:flex;flex-direction:column;align-items:center;gap:30px;text-align:center;padding:20px}
+.intro-escena{position:relative;width:240px;height:300px;display:grid;place-items:center}
+.anillo{position:absolute;border-radius:50%;border:1px solid rgba(124,140,255,.28)}
+.anillo.a1{width:240px;height:240px;border-style:dashed;animation:girar 14s linear infinite}
+.anillo.a2{width:300px;height:300px;border-color:rgba(46,229,157,.18);animation:girar 22s linear infinite reverse}
+.anillo.a3{width:180px;height:180px;border-color:rgba(255,191,60,.22);border-top-color:var(--ambar);animation:girar 3.2s linear infinite}
+.anillo::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--acento);box-shadow:0 0 14px var(--acento)}
+.anillo.a2::after{background:var(--verde);box-shadow:0 0 14px var(--verde)}
+.anillo.a3::after{display:none}
+@keyframes girar{to{transform:rotate(360deg)}}
+.intro-poste{position:relative;display:flex;flex-direction:column;gap:14px;padding:18px 14px;border-radius:38px;background:#05070a;border:1px solid #1d2230;
+  box-shadow:inset 0 0 0 6px #0b0e14,0 30px 80px rgba(0,0,0,.7);animation:flotar 4s ease-in-out infinite}
+@keyframes flotar{50%{transform:translateY(-8px)}}
+.intro-poste i{display:block;width:54px;height:54px;border-radius:50%;background:#14171f;box-shadow:inset 0 6px 14px rgba(0,0,0,.7);animation:encender 2.1s infinite}
+.intro-poste i:nth-child(1){--c:var(--rojo);animation-delay:1.4s}
+.intro-poste i:nth-child(2){--c:var(--ambar);animation-delay:.7s}
+.intro-poste i:nth-child(3){--c:var(--verde);animation-delay:0s}
+@keyframes encender{0%,4%{background:#14171f;box-shadow:inset 0 6px 14px rgba(0,0,0,.7)}
+  10%,28%{background:radial-gradient(circle at 40% 35%,#fff,var(--c) 45%,#000 140%);box-shadow:0 0 26px var(--c),0 0 80px var(--c)}
+  38%,100%{background:#14171f;box-shadow:inset 0 6px 14px rgba(0,0,0,.7)}}
+#intro.listo .intro-poste i{animation:none;background:#14171f}
+#intro.listo .intro-poste i:nth-child(3){background:radial-gradient(circle at 40% 35%,#fff,var(--verde) 45%,#000 140%);box-shadow:0 0 30px var(--verde),0 0 120px var(--verde)}
+.intro-titulo{font-family:var(--display);font-weight:800;font-size:clamp(44px,8vw,92px);line-height:.9;letter-spacing:-.03em;margin:0}
+.intro-titulo span{display:inline-block;opacity:0;transform:translateY(40px) rotate(8deg);filter:blur(8px);animation:letra .7s cubic-bezier(.2,1.2,.3,1) forwards}
+.intro-titulo span:not(.grad){background:none;color:var(--texto)}
+.intro-titulo .grad{background:linear-gradient(90deg,var(--verde),var(--ambar) 55%,var(--rojo));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes letra{to{opacity:1;transform:none;filter:none}}
+.intro-sub{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--suave);min-height:18px;transition:opacity .25s}
+.intro-barra{width:min(360px,80vw);height:6px;border-radius:9px;background:#1a1f2c;overflow:hidden;position:relative}
+.intro-barra b{position:absolute;inset:0 auto 0 0;width:0;border-radius:9px;background:linear-gradient(90deg,var(--verde),var(--ambar),var(--rojo));box-shadow:0 0 18px rgba(255,191,60,.6)}
+.intro-barra b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:brillo 1.2s infinite}
+@keyframes brillo{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.intro-pie{display:flex;justify-content:space-between;width:min(360px,80vw);font-family:var(--mono);font-size:12px;color:var(--suave)}
+.intro-pie strong{color:var(--texto);font-weight:500}
+.intro-saltar{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:12px;color:#5c6375;letter-spacing:.08em}
+@media (prefers-reduced-motion: reduce){#intro *{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="intro" role="status" aria-live="polite" aria-label="Cargando Clean Credit">
+  <canvas id="intro-canvas" aria-hidden="true"></canvas>
+  <div class="intro-centro">
+    <div class="intro-escena" aria-hidden="true">
+      <div class="anillo a2"></div><div class="anillo a1"></div><div class="anillo a3"></div>
+      <div class="intro-poste"><i></i><i></i><i></i></div>
+    </div>
+    <h1 class="intro-titulo" id="intro-titulo">Clean Credit</h1>
+    <div class="intro-barra"><b id="intro-barra"></b></div>
+    <div class="intro-pie"><span id="intro-msg">Iniciando…</span><strong id="intro-pct">0 %</strong></div>
+  </div>
+  <div class="intro-saltar">Toque la pantalla para entrar</div>
+</div>
 <div class="envoltura">
   <header>
     <div>
@@ -280,15 +345,17 @@ const ES = {
   "Accountants":"Contadores","Cleaning staff":"Aseo","Cooking staff":"Cocina","Core staff":"Personal base","Drivers":"Conductores","HR staff":"Recursos humanos","High skill tech staff":"Técnico especializado","IT staff":"Tecnología (TI)","Laborers":"Obreros","Low-skill Laborers":"Obreros no calificados","Managers":"Gerentes","Medicine staff":"Salud","Other":"Otra","Private service staff":"Servicio privado","Realty agents":"Finca raíz","Sales staff":"Ventas","Secretaries":"Secretariado","Security staff":"Seguridad","Waiters/barmen staff":"Meseros y bar"
 };
 const BINARIAS = ["Own_car","Own_property","Work_phone","Phone","Email"].filter(c=>M.num.includes(c));
+// min y max son solo el rango de la barra (lo habitual en los datos); en la casilla se puede escribir
+// cualquier valor desde 0, sin tope. "factor" es solo visual: el ingreso se muestra con un 0 más.
 const NUMERICAS = [
-  // Solo visual: se muestra con un 0 más; al modelo se le envía el valor original del dataset
-  {c:"Total_income",min:27000,max:1575000,paso:1000,fmt:v=>"$"+(Number(v)*10).toLocaleString("es-CO")},
-  {c:"Age",min:20,max:69,paso:1,fmt:v=>v+" años"},
-  {c:"Years_employed",min:0,max:44,paso:0.5,fmt:v=>v+" años"},
-  {c:"Account_length",min:0,max:60,paso:1,fmt:v=>v},
-  {c:"Num_children",min:0,max:19,paso:1,fmt:v=>v},
-  {c:"Num_family",min:1,max:20,paso:1,fmt:v=>v},
+  {c:"Total_income",min:27000,max:1575000,paso:1000,factor:10,pre:"$",suf:" COP"},
+  {c:"Age",min:20,max:69,paso:1,factor:1,pre:"",suf:" años"},
+  {c:"Years_employed",min:0,max:44,paso:0.5,factor:1,pre:"",suf:" años"},
+  {c:"Account_length",min:0,max:60,paso:1,factor:1,pre:"",suf:""},
+  {c:"Num_children",min:0,max:19,paso:1,factor:1,pre:"",suf:""},
+  {c:"Num_family",min:1,max:20,paso:1,factor:1,pre:"",suf:""},
 ].filter(n=>M.num.includes(n.c));   // solo las variables que usa el modelo publicado
+const VALORES = {};
 const EJEMPLOS = M.ejemplos || {
   Verde:{Own_car:0,Own_property:1,Work_phone:1,Phone:0,Email:0,Num_children:0,Num_family:2,Account_length:34,Total_income:112500,Age:55,Years_employed:4.5,Income_type:"Commercial associate",Education_type:"Secondary / secondary special",Family_status:"Married",Housing_type:"House / apartment",Occupation_type:"Sales staff"},
   Amarillo:{Own_car:0,Own_property:0,Work_phone:0,Phone:0,Email:0,Num_children:0,Num_family:2,Account_length:26,Total_income:112500,Age:64,Years_employed:0,Income_type:"Pensioner",Education_type:"Secondary / secondary special",Family_status:"Civil marriage",Housing_type:"House / apartment",Occupation_type:"Other"},
@@ -311,27 +378,39 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
 // ===================== FORMULARIO =====================
 const $ = id => document.getElementById(id);
 $("binarias").innerHTML = BINARIAS.map(c=>`<label class="chip"><input type="checkbox" name="${c}"><span>${ETIQ[c]}</span></label>`).join("");
-$("numericas").innerHTML = NUMERICAS.map(n=>`<div class="desl"><label for="${n.c}">${ETIQ[n.c]} <output id="o-${n.c}"></output></label><input type="range" id="${n.c}" name="${n.c}" min="${n.min}" max="${n.max}" step="${n.paso}"></div>`).join("");
+$("numericas").innerHTML = NUMERICAS.map(n=>'<div class="desl"><label for="n-'+n.c+'">'+ETIQ[n.c]+
+  ' <span class="num">'+n.pre+'<input type="number" id="n-'+n.c+'" min="0" step="any" inputmode="decimal" aria-label="'+ETIQ[n.c]+'">'+n.suf+'</span></label>'+
+  '<input type="range" id="'+n.c+'" min="'+n.min+'" max="'+n.max+'" step="'+n.paso+'" aria-label="'+ETIQ[n.c]+' (rango habitual)"></div>').join("");
 $("categoricas").innerHTML = M.cat.map((c,j)=>`<label>${ETIQ[c]}<select name="${c}">${M.categorias[j].map(v=>`<option value="${v}">${ES[v]||v}</option>`).join("")}</select></label>`).join("");
 $("ejemplos").innerHTML = Object.keys(EJEMPLOS).map(z=>`<button type="button" data-z="${z}"><b style="background:${COLOR[z]}"></b>Cliente ${z.toLowerCase()}</button>`).join("");
 
-function pintarRango(el){
-  const n = NUMERICAS.find(x=>x.c===el.id);
-  el.style.setProperty("--p", ((el.value-el.min)/(el.max-el.min)*100)+"%");
-  $("o-"+el.id).textContent = n.fmt(el.value);
+// Un valor por variable: la barra cubre el rango habitual y la casilla acepta cualquier número desde 0
+function fijarValor(n, v, desde){
+  v = Math.max(0, Number(v)||0);
+  VALORES[n.c] = v;
+  const barra=$(n.c), casilla=$("n-"+n.c);
+  const enBarra = Math.min(Math.max(v, n.min), n.max);
+  if(desde!=="barra") barra.value = enBarra;
+  if(desde!=="casilla") casilla.value = Math.round(v*n.factor*100)/100;
+  barra.style.setProperty("--p", ((enBarra-n.min)/(n.max-n.min)*100)+"%");
+  casilla.parentElement.classList.toggle("fuera", v<n.min || v>n.max);
 }
-document.querySelectorAll("input[type=range]").forEach(el=>el.addEventListener("input",()=>pintarRango(el)));
+NUMERICAS.forEach(n=>{
+  $(n.c).addEventListener("input",e=>fijarValor(n, e.target.value, "barra"));
+  $("n-"+n.c).addEventListener("input",e=>{ if(e.target.value!=="") fijarValor(n, Number(e.target.value)/n.factor, "casilla"); });
+  $("n-"+n.c).addEventListener("blur",()=>fijarValor(n, VALORES[n.c]));
+});
 
 function cargar(d){
   const f=$("formulario");
   BINARIAS.forEach(c=>f[c].checked=!!d[c]);
-  NUMERICAS.forEach(n=>{f[n.c].value=d[n.c]; pintarRango(f[n.c]);});
+  NUMERICAS.forEach(n=>fijarValor(n, d[n.c]));
   M.cat.forEach(c=>f[c].value=d[c]);
 }
 function leer(){
   const f=$("formulario"), d={};
   BINARIAS.forEach(c=>d[c]=f[c].checked?1:0);
-  NUMERICAS.forEach(n=>d[n.c]=Number(f[n.c].value));
+  NUMERICAS.forEach(n=>d[n.c]=VALORES[n.c]);
   M.cat.forEach(c=>d[c]=f[c].value);
   return d;
 }
@@ -385,6 +464,8 @@ async function evaluar(){
   if(!r){
     if(d.Income_type==="Student"||d.Education_type==="Academic degree") avisos.push("Hay muy pocos clientes con este perfil en los datos: resultado poco confiable.");
   }
+  const fuera = NUMERICAS.filter(n=>d[n.c]<n.min || d[n.c]>n.max).map(n=>ETIQ[n.c]);
+  if(fuera.length) avisos.push("Valores por fuera de lo visto en los datos ("+fuera.join(", ")+"): el modelo extrapola y el resultado es menos confiable.");
   mostrar(zona,puntaje,loc.aportes,avisos,fuente);
 }
 $("formulario").addEventListener("submit",e=>{e.preventDefault(); evaluar();});
@@ -481,6 +562,73 @@ async function enviar(texto){
 $("chat-form").addEventListener("submit",e=>{e.preventDefault(); const t=entrada.value; entrada.value=""; enviar(t);});
 entrada.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault(); $("chat-form").requestSubmit();}});
 document.querySelectorAll("#sugerencias button").forEach(b=>b.addEventListener("click",()=>enviar(b.textContent)));
+// ===================== PANTALLA DE ENTRADA =====================
+(function(){
+  const intro=$("intro"); if(!intro) return;
+  document.body.classList.add("cargando");
+  const reducido=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MINIMO=reducido?700:4200, MAXIMO=9000;   // milisegundos
+  const MENSAJES=[[0,"Despertando el servidor…"],[0.25,"Cargando el modelo entrenado…"],[0.5,"Calibrando el semáforo…"],[0.72,"Conectando con el agente de IA…"],[0.92,"Preparando la interfaz…"]];
+
+  // Título letra por letra: "Clean" blanco y "Credit" con degradado
+  const titulo=$("intro-titulo"); titulo.textContent="";
+  "Clean Credit".split("").forEach((ch,i)=>{
+    const s=document.createElement("span");
+    s.textContent=ch===" "?"\u00a0":ch;
+    if(i>5){ s.className="grad"; s.style.backgroundSize="600% 100%"; s.style.backgroundPosition=((i-6)/5*100)+"% 0"; }
+    s.style.animationDelay=(0.25+i*0.06)+"s";
+    titulo.appendChild(s);
+  });
+
+  // Partículas de datos (verdes, ámbar y rojas) unidas por líneas finas
+  const cv=$("intro-canvas"), cx=cv.getContext("2d"); let W=0,H=0,vivo=true;
+  const colores=["46,229,157","255,191,60","255,84,112","124,140,255"];
+  function medir(){ const d=Math.min(devicePixelRatio||1,2); W=cv.width=innerWidth*d; H=cv.height=innerHeight*d; cx.setTransform(1,0,0,1,0,0); }
+  medir(); addEventListener("resize",medir);
+  const N=Math.min(90,Math.round(innerWidth/14));
+  const pts=Array.from({length:N},()=>({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.0009,vy:(Math.random()-.5)*.0009,r:Math.random()*2+0.8,c:colores[Math.floor(Math.random()*colores.length)]}));
+  function dibujar(){
+    if(!vivo) return;
+    cx.clearRect(0,0,W,H);
+    const lim=Math.min(W,H)*0.16;
+    for(const p of pts){ p.x=(p.x+p.vx+1)%1; p.y=(p.y+p.vy+1)%1; }
+    for(let i=0;i<N;i++){ const a=pts[i], ax=a.x*W, ay=a.y*H;
+      for(let j=i+1;j<N;j++){ const b=pts[j], dx=ax-b.x*W, dy=ay-b.y*H, dd=Math.hypot(dx,dy);
+        if(dd<lim){ cx.strokeStyle="rgba("+a.c+","+(0.18*(1-dd/lim))+")"; cx.lineWidth=1; cx.beginPath(); cx.moveTo(ax,ay); cx.lineTo(b.x*W,b.y*H); cx.stroke(); } }
+      cx.fillStyle="rgba("+a.c+",.85)"; cx.beginPath(); cx.arc(ax,ay,a.r*(devicePixelRatio||1),0,7); cx.fill();
+    }
+    if(!reducido) requestAnimationFrame(dibujar);
+  }
+  dibujar();
+
+  // Mientras se ve la animación se despierta la API (el plan gratuito de Render se duerme)
+  let apiLista=false;
+  fetch(API+"/estado").then(()=>{apiLista=true;}).catch(()=>{apiLista=true;});
+
+  const barra=$("intro-barra"), pct=$("intro-pct"), msg=$("intro-msg"), t0=performance.now();
+  let terminado=false, ultimo="";
+  function terminar(){
+    if(terminado) return; terminado=true;
+    barra.style.width="100%"; pct.textContent="100 %"; msg.textContent="Listo";
+    intro.classList.add("listo");
+    setTimeout(()=>{ intro.classList.add("fuera"); document.body.classList.remove("cargando"); },650);
+    setTimeout(()=>{ vivo=false; intro.remove(); },1700);
+  }
+  function avanzar(ahora){
+    if(terminado) return;
+    const t=Math.max(0,ahora-t0), f=Math.min(t/MINIMO,1), suave=1-Math.pow(1-f,1.7);
+    const tope=(apiLista||t>MAXIMO)?1:0.94;
+    const p=Math.min(suave,tope);
+    barra.style.width=(p*100).toFixed(1)+"%"; pct.textContent=Math.floor(p*100)+" %";
+    const texto=MENSAJES.filter(m=>p>=m[0]).pop()[1];
+    if(texto!==ultimo){ msg.style.opacity=0; setTimeout(()=>{msg.textContent=texto; msg.style.opacity=1;},150); ultimo=texto; }
+    if(f>=1 && (apiLista||t>MAXIMO)) return terminar();
+    requestAnimationFrame(avanzar);
+  }
+  requestAnimationFrame(avanzar);
+  intro.addEventListener("click",terminar);
+  addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key==="Escape"||e.key===" ") terminar(); },{once:true});
+})();
 </script>
 </body>
 </html>
