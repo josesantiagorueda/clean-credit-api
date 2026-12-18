@@ -31,6 +31,8 @@ TASAS_ZONA = paquete["tasas_zona"]      # % real de clase 1 en cada zona (conjun
 TASA_GENERAL = paquete["tasa_general"]
 
 BINARIAS = ["Own_car", "Own_property", "Work_phone", "Phone", "Email"]
+# El sitio y el agente muestran el ingreso en COP con un 0 más que la escala del dataset
+FACTOR_COP = 10
 CATEGORICAS = list(OPCIONES)
 NUMERICAS = [c for c in COLUMNAS if c not in BINARIAS + CATEGORICAS]
 
@@ -43,7 +45,7 @@ DESCRIPCIONES = {
     "Num_children": "Número de hijos",
     "Num_family": "Tamaño de la familia, incluido el cliente",
     "Account_length": "Antigüedad de la cuenta (unidad del dataset, 0 a 60)",
-    "Total_income": "Ingreso total anual (unidad del dataset)",
+    "Total_income": "Ingreso total en pesos colombianos (COP)",
     "Age": "Edad en años",
     "Years_employed": "Años empleado (0 si es pensionado)",
     "Income_type": "Tipo de ingreso",
@@ -94,7 +96,7 @@ def factores(datos: dict, n: int = 4) -> list[dict]:
         else:
             aportes[resto] = [w * valor]
     total = sorted(((v, sum(a)) for v, a in aportes.items()), key=lambda t: -abs(t[1]))[:n]
-    return [{"variable": DESCRIPCIONES.get(v, v), "valor": datos[v], "efecto": "sube el riesgo" if a > 0 else "baja el riesgo",
+    return [{"variable": DESCRIPCIONES.get(v, v), "valor": round(datos[v] * FACTOR_COP) if v == "Total_income" else datos[v], "efecto": "sube el riesgo" if a > 0 else "baja el riesgo",
              "peso": round(float(a), 3)} for v, a in total]
 
 
@@ -313,6 +315,8 @@ def ejecutar_herramienta(nombre: str, argumentos: str) -> dict:
     try:
         args = json.loads(argumentos or "{}")
         if nombre == "evaluar_credito":
+            if "Total_income" in args:  # el agente recibe el ingreso en COP, como lo ve el usuario
+                args["Total_income"] = float(args["Total_income"]) / FACTOR_COP
             return evaluar(Cliente(**args))
         if nombre == "explicar_semaforo":
             return explicar_semaforo()
