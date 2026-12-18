@@ -344,6 +344,9 @@ def cliente_groq() -> OpenAI:
     return OpenAI(api_key=clave, base_url="https://api.groq.com/openai/v1", timeout=30)
 
 
+# Variables que no se usan para justificar decisiones de crédito en las recomendaciones
+SENSIBLES = {DESCRIPCIONES["Age"], DESCRIPCIONES["Family_status"]}
+
 INSTRUCCIONES_RECOMENDAR = (
     "Eres un analista de crédito sénior que apoya a otro analista. Recibes el resultado del semáforo de Clean Credit "
     "(modelo de machine learning) para un cliente. Escribe en español, texto plano, sin Markdown: primero una frase que "
@@ -365,7 +368,8 @@ def recomendar(cliente_datos: Cliente, request: Request):
     contexto = {"zona": resultado["zona"], "mensaje": resultado["mensaje"],
                 "pct_real_clase_1_en_zona": resultado["pct_real_clase_1_en_zona"],
                 "pct_real_clase_1_general": resultado["pct_real_clase_1_general"],
-                "factores_principales": resultado["factores"], "avisos": resultado["avisos"]}
+                "factores_principales": [f for f in resultado["factores"] if f["variable"] not in SENSIBLES],
+                "avisos": resultado["avisos"]}
     extra = {"reasoning_effort": "low"} if "gpt-oss" in MODELO_AGENTE else {}
     try:
         r = cliente.chat.completions.create(
