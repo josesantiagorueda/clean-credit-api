@@ -1,7 +1,7 @@
 """API de Clean Credit: semáforo de crédito (POST /evaluar) y agente con Groq (POST /agente).
 
 Basada en la plantilla de la Sesión 9 (Huella en Ruta). Necesita en la raíz del repositorio:
-app.py, requirements.txt y modelo_credito.joblib (se genera en la sección 16 del cuaderno).
+app.py, requirements.txt, modelo_credito.joblib (sección 16 del cuaderno) e index.html (el sitio web).
 """
 import json
 import logging
@@ -15,6 +15,7 @@ import joblib
 import pandas as pd
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from openai import OpenAI, RateLimitError
 from pydantic import BaseModel, Field, ValidationError, create_model
 
@@ -158,9 +159,20 @@ def verificar_clave(x_api_key: str = Header(default="")):
         raise HTTPException(status_code=401, detail="Clave no válida")
 
 
-@app.get("/")
+PAGINA = Path(__file__).parent / "index.html"
+
+
+@app.get("/", include_in_schema=False)
 def inicio():
+    # La misma API publica el sitio web: una sola dirección para la página, el modelo y el agente
+    if PAGINA.exists():
+        return FileResponse(PAGINA, media_type="text/html")
     return {"estado": "API de Clean Credit en funcionamiento"}
+
+
+@app.get("/estado")
+def estado():
+    return {"estado": "API de Clean Credit en funcionamiento", "columnas": COLUMNAS}
 
 
 @app.get("/opciones")
